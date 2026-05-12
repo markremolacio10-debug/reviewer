@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Java Swing UI — Exam Reviewer</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg: #0d0f1a;
+    --card: #13162b;
+    --card2: #1a1e35;
+    --border: #2a2f52;
+    --accent: #5b6ef5;
+    --accent2: #f5a623;
+    --accent3: #3ecf8e;
+    --accent4: #f55b8a;
+    --text: #e8eaf6;
+    --muted: #8b90b8;
+    --code-bg: #0a0c18;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  /* ── HEADER ── */
+  header {
+    text-align: center;
+    padding: 3rem 1rem 2.5rem;
+    position: relative;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 0%, #5b6ef520 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .badge {
+    display: inline-block;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 0.25rem 0.75rem;
+    border-radius: 2rem;
+    margin-bottom: 1rem;
+  }
+  h1 {
+    font-family: 'Space Mono', monospace;
+    font-size: clamp(1.6rem, 4vw, 2.8rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    color: #fff;
+  }
+  h1 span { color: var(--accent); }
+  .subtitle {
+    margin-top: 0.75rem;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  /* ── SECTION TITLES ── */
+  .section-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 3rem 0 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── SUMMARY BOX ── */
+  .summary {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 0.5rem;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 2rem;
+    font-size: 0.93rem;
+    color: var(--text);
+  }
+  .summary p + p { margin-top: 0.5rem; }
+
+  /* ── GRID ── */
+  .grid { display: grid; gap: 1rem; }
+  .grid-2 { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+  .grid-3 { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+
+  /* ── COMPONENT CARD ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 0.6rem;
+    padding: 1.1rem 1.25rem;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.6rem;
+  }
+  .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .card h3 {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.9rem;
+    color: #fff;
+  }
+  .card .def {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 0.6rem;
+  }
+  .card .use {
+    font-size: 0.82rem;
+    color: var(--text);
+    margin-bottom: 0.55rem;
+  }
+  code {
+    display: block;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.74rem;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 0.35rem;
+    padding: 0.5rem 0.75rem;
+    color: var(--accent3);
+    word-break: break-all;
+    margin-top: 0.4rem;
+  }
+  .tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    padding: 0.1rem 0.45rem;
+    border-radius: 0.25rem;
+    font-weight: 600;
+    margin-bottom: 0.4rem;
+  }
+  .tag-comp { background: #5b6ef520; color: var(--accent); border: 1px solid #5b6ef540; }
+  .tag-cont { background: #3ecf8e20; color: var(--accent3); border: 1px solid #3ecf8e40; }
+  .tag-ctrl { background: #f5a62320; color: var(--accent2); border: 1px solid #f5a62340; }
+  .tag-menu { background: #f55b8a20; color: var(--accent4); border: 1px solid #f55b8a40; }
+  .tag-awt  { background: #b87aff20; color: #b87aff;       border: 1px solid #b87aff40; }
+
+  /* ── COMPARISON TABLE ── */
+  .table-wrap { overflow-x: auto; border-radius: 0.5rem; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  th {
+    background: var(--card2);
+    color: var(--accent);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.75rem 1rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 0.65rem 1rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    color: var(--text);
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #ffffff05; }
+  td.mono { font-family: 'Space Mono', monospace; font-size: 0.78rem; color: var(--accent3); }
+  td.muted { color: var(--muted); }
+
+  /* ── QUICK TIPS BOX ── */
+  .tips {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 0.75rem;
+  }
+  .tip {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    padding: 1rem 1.1rem;
+    font-size: 0.85rem;
+  }
+  .tip strong {
+    display: block;
+    color: var(--accent2);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.78rem;
+    margin-bottom: 0.35rem;
+  }
+
+  /* ── CALLOUT ── */
+  .callout {
+    border-radius: 0.5rem;
+    padding: 1rem 1.25rem;
+    font-size: 0.88rem;
+    margin-top: 1rem;
+  }
+  .callout-blue { background: #5b6ef510; border: 1px solid #5b6ef540; }
+  .callout-green { background: #3ecf8e10; border: 1px solid #3ecf8e40; }
+  .callout strong { color: #fff; }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    margin-top: 4rem;
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-family: 'Space Mono', monospace;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="badge">Exam Reviewer</div>
+  <h1>Java <span>Swing</span> UI<br>Containers &amp; Components</h1>
+  <p class="subtitle">Covers: Components · Containers · Controls · Menus · Fillers · AWT vs Swing</p>
+</header>
+
+<!-- OVERVIEW -->
+<div class="section-title">Overview</div>
+<div class="summary">
+  <p><strong>Swing</strong> is Java's GUI toolkit built on top of AWT (Abstract Windowing Toolkit). It provides lightweight, platform-independent components for building graphical interfaces.</p>
+  <p><strong>Components</strong> are UI elements (buttons, labels, inputs). <strong>Containers</strong> hold and organize components. <strong>Controls</strong> manage user choices. <strong>Menus</strong> provide structured commands. <strong>Fillers</strong> control spacing in layouts.</p>
+</div>
+
+<!-- BASIC COMPONENTS -->
+<div class="section-title">Basic Components</div>
+<div class="grid grid-2">
+
+  <div class="card">
+    <div class="card-header"><div class="dot" style="background:#5b6ef5"></div><h3>JLabel</h3></div>
+    <span class="tag tag-comp">Component</span>
+    <p class="def">Displays text or an icon. No user interaction.</p>
+    <p class="use">📌 Use for: field labels, status messages, image display</p>
+    <code>JLabel label1 = new JLabel("Hello");</code>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="dot" style="background:#f55b8a"></div><h3>JButton</h3></div>
+    <span class="tag tag-comp">Component</span>
+    <p class="def">A clickable button that triggers an action.</p>
+    <p class="use">📌 Use for: submit, save, cancel, or any user-triggered process</p>
+    <code>JButton button1 = new JButton("Click");</code>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="dot" style="background:#3ecf8e"></div><h3>JTextField</h3></div>
+    <span class="tag tag-comp">Component</span>
+    <p class="def">Single-line text input field.</p>
+    <p class="use">📌 Use for: names, usernames, short inputs. Param = column width</p>
+    <code>JTextField tf1 = new JTextField(20);</code>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="dot" style="background:#f5a623"></div><h3>JPasswordField</h3></div>
+    <span class="tag tag-comp">Component</span>
+    <p class="def">Like JTextField but masks characters for passwords.</p>
+    <p class="use">📌 Use for: login forms, secret inputs</p>
+    <code>JPasswordField pf1 = new JPasswordField();</code>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="dot" style="background:#3ecf8e"></div><h3>JTextArea</h3></div>
+    <span class="tag tag-comp">Component</span>
+    <p class="def">Multi-line text input area.</p>
+    <p class="use">📌 Use for: comments, descriptions, longer text. Params = rows, cols</p>
+    <code>JTextArea ta1 = new JTextArea(5, 20);</code>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="dot" style="background:#b87aff"></div><h3>JOptionPane</h3></div>
+    <span class="tag tag-comp">Component</span>
+    <p class="def">Built-in dialog/message box popup.</p>
+    <p class="use">📌 Use for: alerts, confirmations, simple input dialogs</p>
+    <code>JOptionPane.showMessageDialog(null,"Hi");</code>
+  </div>
+
+</div>
+
+<!-- DATA DISPLAY COMPONENTS -->
+<div class="section-title">Data Display Components</div>
+<div class="grid grid-2">
+
+  <div class="card">
+    <div class="card-header"><div class="dot" style="background:#5b6ef5"></div><h3>JTable</h3></div>
+    <span class="tag tag-comp">Component</span>
+    <p class="def">Displays data in rows and columns (tabular format).</p>
+    <p class="use">📌 Use for: spreadsheet-like data, records display. Params = data[][], cols[]</p>
+    <code>JTable table1 = new JTable(data, cols);</code>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="dot" style="background:#f5a623"></div><h3>JList</h3></div>
+    <span class="tag tag-comp">Component</span>
+    <p class="def">Displays a list of selectable items.</p>
+    <p class="use">📌 Use for: item selection from a visible list. Param = data array</p>
+    <code>JList list1 = new JList(data);</code>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="dot" style="background:#3ecf8e"></div><h3>JTree</h3></div>
+    <span class="tag tag-comp">Component</span>
+    <p class="def">Displays hierarchical data in a tree structure.</p>
+    <p class="use">📌 Use for: file explorers, nested categories</p>
+    <code>JTree tree1 = new JTree();</code>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="dot" style="background:#f55b8a"></div><h3>JProgressBar</h3></div>
+    <span class="tag tag-comp">Component</span>
+    <p class="def">Visual bar showing task completion progress.</p>
+    <p class="use">📌 Use for: loading screens, download/upload indicators</p>
+    <code>JProgressBar pb1 = new JProgressBar();</code>
+  </div>
+
+</div>
+
+<!-- SWING CONTROLS -->
+<div class="section-title">Swing Controls (User Choice Components)</div>
+<div class="summary" style="margin-bottom:1rem; border-left-color: var(--accent2);">
+  Controls let users make selections or adjust values. Key distinction: <strong>JCheckBox</strong> = multiple selections allowed; <strong>JRadioButton</strong> = only one in a group (requires <code style="display:inline; padding:0.1rem 0.3rem; font-size:0.82rem;">ButtonGroup</code>).
+</div>
+<div class="grid grid-2">
+
+  <div class="card">
+    <div class="card-header"><div class="dot" style="background:#f5a623"></div><h3>JCheckBox</h3></div>
+    <span class="tag tag-ctrl">Control</span>
+    <p class="def">Toggle on/off option. Multiple can be selected.</p>
+    <p class="use">📌 Use for: multi-select options (e.g., hobbies, features)</p>
+    <code>JCheckBox cb1 = new JCheckBox("Java");</code>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="dot" style="background:#f55b8a"></div><h3>JRadioButton</h3></div>
+    <span class="tag tag-ctrl">Control</span>
+    <p class="def">Select ONE option in a group (use with ButtonGroup).</p>
+    <p class="use">📌 Use for: gender, Yes/No, single-choice selections</p>
+    <code>JRadioButton rb1 = new JRadioButton("Male");</code>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="dot" style="background:#5b6ef5"></div><h3>JComboBox</h3></div>
+    <span class="tag tag-ctrl">Control</span>
+    <p class="def">Drop-down list — shows one item, expands to list on click.</p>
+    <p class="use">📌 Use for: selecting from a list (e.g., country, category). Param = items array</p>
+    <code>JComboBox cb1 = new JComboBox(items);</code>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="dot" style="background:#3ecf8e"></div><h3>JSlider</h3></div>
+    <span class="tag tag-ctrl">Control</span>
+    <p class="def">Selects a numeric value by dragging a thumb.</p>
+    <p class="use">📌 Use for: volume, brightness, range selectors</p>
+    <code>JSlider slider1 = new JSlider();</code>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="dot" style="background:#b87aff"></div><h3>JSpinner</h3></div>
+    <span class="tag tag-ctrl">Control</span>
+    <p class="def">Increments/decrements a number or date value.</p>
+    <p class="use">📌 Use for: quantity input, date selection</p>
+    <code>JSpinner spinner1 = new JSpinner();</code>
+  </div>
+
+</div>
+
+<!-- MENUS -->
+<div class="section-title">Swing Menus</div>
+<div class="summary" style="border-left-color: var(--accent4); margin-bottom: 1rem;">
+  Menu hierarchy: <strong>JMenuBar</strong> → holds <strong>JMenu</strong>(s) → each JMenu holds <strong>JMenuItem</strong>(s). Add menubar to JFrame with <code style="display:inline; padding:0.1rem 0.3rem; font-size:0.82rem;">frame.setJMenuBar(menubar)</code>.
+</div>
+<div class="grid grid-2">
+
+  <div class="card">
+    <div class="card-header"><div class="dot" style="background:#f55b8a"></div><h3>JMenuBar</h3></div>
+    <span class="tag tag-menu">Menu</span>
+    <p class="def">The top-level horizontal menu bar of a window.</p>
+    <code>JMenuBar mb = new JMenuBar();</code>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="dot" style="background:#f5a623"></div><h3>JMenu</h3></div>
+    <span class="tag tag-menu">Menu</span>
+    <p class="def">A pull-down menu that sits inside the JMenuBar.</p>
+    <code>JMenu m = new JMenu("File");</code>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="dot" style="background:#5b6ef5"></div><h3>JMenuItem</h3></div>
+    <span class="tag tag-menu">Menu</span>
+    <p class="def">A selectable command inside a JMenu.</p>
+    <code>JMenuItem mi = new JMenuItem("Open");</code>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="dot" style="background:#3ecf8e"></div><h3>JCheckBoxMenuItem</h3></div>
+    <span class="tag tag-menu">Menu</span>
+    <p class="def">A toggle (checkbox) option inside a menu.</p>
+    <p class="use">📌 Use for: "Show toolbar", "Dark mode" toggles in menus</p>
+    <code>JCheckBoxMenuItem cmi = new JCheckBoxMenuItem("Bold");</code>
+  </div>
+
+</div>
+
+<!-- CONTAINERS -->
+<div class="section-title">Containers (Window &amp; Layout)</div>
+<div class="grid grid-2">
+
+  <div class="card">
+    <div class="card-header"><div class="dot" style="background:#3ecf8e"></div><h3>JFrame</h3></div>
+    <span class="tag tag-cont">Container</span>
+    <p class="def">The main application window. Top-level container.</p>
+    <p class="use">📌 Use for: primary program window. Has title bar, border, min/max/close buttons</p>
+    <code>JFrame frame1 = new JFrame();</code>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="dot" style="background:#5b6ef5"></div><h3>JDialog</h3></div>
+    <span class="tag tag-cont">Container</span>
+    <p class="def">A popup dialog window (child of JFrame).</p>
+    <p class="use">📌 Use for: settings, confirmations, forms within the app. Param = parent frame</p>
+    <code>JDialog d1 = new JDialog(f);</code>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="dot" style="background:#f5a623"></div><h3>JWindow</h3></div>
+    <span class="tag tag-cont">Container</span>
+    <p class="def">A borderless window — no title bar or buttons.</p>
+    <p class="use">📌 Use for: splash screens, floating overlays</p>
+    <code>JWindow w1 = new JWindow();</code>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="dot" style="background:#3ecf8e"></div><h3>JPanel</h3></div>
+    <span class="tag tag-cont">Container</span>
+    <p class="def">Generic lightweight container for grouping components.</p>
+    <p class="use">📌 Use for: organizing layouts, grouping related UI elements</p>
+    <code>JPanel panel1 = new JPanel();</code>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="dot" style="background:#b87aff"></div><h3>JScrollPane</h3></div>
+    <span class="tag tag-cont">Container</span>
+    <p class="def">Wraps a component with scrollbars when content overflows.</p>
+    <p class="use">📌 Use for: large JTextArea, JTable, JList that may exceed visible area</p>
+    <code>JScrollPane sp1 = new JScrollPane(area);</code>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="dot" style="background:#f55b8a"></div><h3>JSplitPane</h3></div>
+    <span class="tag tag-cont">Container</span>
+    <p class="def">Splits display area into two resizable sections.</p>
+    <p class="use">📌 Use for: side-panel layouts, file explorer views</p>
+    <code>JSplitPane sp1 = new JSplitPane();</code>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="dot" style="background:#5b6ef5"></div><h3>JTabbedPane</h3></div>
+    <span class="tag tag-cont">Container</span>
+    <p class="def">Multiple panels accessible via clickable tabs.</p>
+    <p class="use">📌 Use for: settings pages, multi-section forms</p>
+    <code>JTabbedPane tp1 = new JTabbedPane();</code>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="dot" style="background:#3ecf8e"></div><h3>JDesktopPane</h3></div>
+    <span class="tag tag-cont">Container</span>
+    <p class="def">Desktop-like container that holds JInternalFrames.</p>
+    <p class="use">📌 Use for: MDI (Multiple Document Interface) apps</p>
+    <code>JDesktopPane dp1 = new JDesktopPane();</code>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="dot" style="background:#f5a623"></div><h3>JInternalFrame</h3></div>
+    <span class="tag tag-cont">Container</span>
+    <p class="def">A child window that lives inside JDesktopPane.</p>
+    <p class="use">📌 Use for: sub-windows in an MDI application</p>
+    <code>JInternalFrame if1 = new JInternalFrame();</code>
+  </div>
+
+</div>
+
+<!-- FILLERS -->
+<div class="section-title">Swing Fillers (Spacing)</div>
+<div class="summary" style="border-left-color: var(--accent3); margin-bottom: 1rem;">
+  Fillers are invisible spacing components used with <strong>BoxLayout</strong>. The <strong>Box</strong> class is also a container that arranges components in a row or column.
+</div>
+<div class="grid grid-3">
+
+  <div class="card">
+    <div class="card-header"><div class="dot" style="background:#3ecf8e"></div><h3>Box (Vertical)</h3></div>
+    <span class="tag tag-cont">Container + Filler</span>
+    <p class="def">Arranges components vertically in a column.</p>
+    <code>Box box1 = Box.createVerticalBox();</code>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="dot" style="background:#3ecf8e"></div><h3>Box (Horizontal)</h3></div>
+    <span class="tag tag-cont">Container + Filler</span>
+    <p class="def">Arranges components horizontally in a row.</p>
+    <code>Box box2 = Box.createHorizontalBox();</code>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="dot" style="background:#f5a623"></div><h3>createRigidArea()</h3></div>
+    <span class="tag tag-ctrl">Filler</span>
+    <p class="def">Fixed-size gap between components.</p>
+    <code>Box.createRigidArea(new Dimension(10,10));</code>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="dot" style="background:#5b6ef5"></div><h3>createGlue()</h3></div>
+    <span class="tag tag-ctrl">Filler</span>
+    <p class="def">Flexible gap that expands to fill remaining space.</p>
+    <code>Box.createGlue();</code>
+  </div>
+
+</div>
+
+<!-- AWT vs SWING COMPARISON -->
+<div class="section-title">AWT vs Swing</div>
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Feature</th>
+        <th>AWT</th>
+        <th>Swing</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Full name</strong></td>
+        <td class="muted">Abstract Windowing Toolkit</td>
+        <td class="muted">Java Foundation Classes (JFC/Swing)</td>
+      </tr>
+      <tr>
+        <td><strong>Component type</strong></td>
+        <td class="muted">Heavyweight (native OS)</td>
+        <td class="muted">Lightweight (Java-drawn)</td>
+      </tr>
+      <tr>
+        <td><strong>Platform</strong></td>
+        <td class="muted">Platform-dependent</td>
+        <td class="muted">Platform-independent</td>
+      </tr>
+      <tr>
+        <td><strong>Appearance</strong></td>
+        <td class="muted">Looks like native OS controls</td>
+        <td class="muted">Consistent across all OS</td>
+      </tr>
+      <tr>
+        <td><strong>Customization</strong></td>
+        <td class="muted">Limited</td>
+        <td class="muted">Highly customizable (Pluggable L&amp;F)</td>
+      </tr>
+      <tr>
+        <td><strong>Features</strong></td>
+        <td class="muted">Basic components only</td>
+        <td class="muted">Rich set of components</td>
+      </tr>
+      <tr>
+        <td><strong>Relationship</strong></td>
+        <td class="muted">Base of Swing</td>
+        <td class="muted">Built on top of AWT</td>
+      </tr>
+      <tr>
+        <td><strong>Modern use</strong></td>
+        <td class="muted">Legacy / rarely used</td>
+        <td class="muted">Preferred for Java GUI apps</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ALL COMPONENTS QUICK REFERENCE -->
+<div class="section-title">Complete Quick Reference</div>
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>Component</th><th>Type</th><th>One-line Definition</th><th>Syntax</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>JLabel</strong></td><td class="muted">Component</td><td class="muted">Displays text/icon; no input</td><td class="mono">new JLabel("text")</td></tr>
+      <tr><td><strong>JButton</strong></td><td class="muted">Component</td><td class="muted">Clickable; triggers action</td><td class="mono">new JButton("text")</td></tr>
+      <tr><td><strong>JTextField</strong></td><td class="muted">Component</td><td class="muted">Single-line text input</td><td class="mono">new JTextField(cols)</td></tr>
+      <tr><td><strong>JPasswordField</strong></td><td class="muted">Component</td><td class="muted">Masked password input</td><td class="mono">new JPasswordField()</td></tr>
+      <tr><td><strong>JTextArea</strong></td><td class="muted">Component</td><td class="muted">Multi-line text input</td><td class="mono">new JTextArea(rows, cols)</td></tr>
+      <tr><td><strong>JCheckBox</strong></td><td class="muted">Control</td><td class="muted">Multi-select toggle</td><td class="mono">new JCheckBox("label")</td></tr>
+      <tr><td><strong>JRadioButton</strong></td><td class="muted">Control</td><td class="muted">Single-select in group</td><td class="mono">new JRadioButton("label")</td></tr>
+      <tr><td><strong>JComboBox</strong></td><td class="muted">Control</td><td class="muted">Drop-down selection</td><td class="mono">new JComboBox(items)</td></tr>
+      <tr><td><strong>JList</strong></td><td class="muted">Component</td><td class="muted">Visible list of items</td><td class="mono">new JList(data)</td></tr>
+      <tr><td><strong>JTable</strong></td><td class="muted">Component</td><td class="muted">Tabular data display</td><td class="mono">new JTable(data, cols)</td></tr>
+      <tr><td><strong>JSlider</strong></td><td class="muted">Control</td><td class="muted">Drag to pick numeric value</td><td class="mono">new JSlider()</td></tr>
+      <tr><td><strong>JProgressBar</strong></td><td class="muted">Component</td><td class="muted">Task progress indicator</td><td class="mono">new JProgressBar()</td></tr>
+      <tr><td><strong>JSpinner</strong></td><td class="muted">Control</td><td class="muted">Number/date stepper</td><td class="mono">new JSpinner()</td></tr>
+      <tr><td><strong>JMenuBar</strong></td><td class="muted">Menu</td><td class="muted">Top menu bar holder</td><td class="mono">new JMenuBar()</td></tr>
+      <tr><td><strong>JMenu</strong></td><td class="muted">Menu</td><td class="muted">Pull-down menu</td><td class="mono">new JMenu("name")</td></tr>
+      <tr><td><strong>JMenuItem</strong></td><td class="muted">Menu</td><td class="muted">Clickable menu command</td><td class="mono">new JMenuItem("name")</td></tr>
+      <tr><td><strong>JOptionPane</strong></td><td class="muted">Component</td><td class="muted">Built-in dialog/alert box</td><td class="mono">JOptionPane.showMessageDialog(…)</td></tr>
+      <tr><td><strong>JTree</strong></td><td class="muted">Component</td><td class="muted">Hierarchical tree view</td><td class="mono">new JTree()</td></tr>
+      <tr><td><strong>JFrame</strong></td><td class="muted">Container</td><td class="muted">Main application window</td><td class="mono">new JFrame()</td></tr>
+      <tr><td><strong>JDialog</strong></td><td class="muted">Container</td><td class="muted">Popup dialog window</td><td class="mono">new JDialog(frame)</td></tr>
+      <tr><td><strong>JWindow</strong></td><td class="muted">Container</td><td class="muted">Borderless window</td><td class="mono">new JWindow()</td></tr>
+      <tr><td><strong>JPanel</strong></td><td class="muted">Container</td><td class="muted">Generic grouping container</td><td class="mono">new JPanel()</td></tr>
+      <tr><td><strong>JScrollPane</strong></td><td class="muted">Container</td><td class="muted">Adds scrollbars to component</td><td class="mono">new JScrollPane(comp)</td></tr>
+      <tr><td><strong>JSplitPane</strong></td><td class="muted">Container</td><td class="muted">Two-area split view</td><td class="mono">new JSplitPane()</td></tr>
+      <tr><td><strong>JTabbedPane</strong></td><td class="muted">Container</td><td class="muted">Tabbed panels</td><td class="mono">new JTabbedPane()</td></tr>
+      <tr><td><strong>JDesktopPane</strong></td><td class="muted">Container</td><td class="muted">MDI desktop container</td><td class="mono">new JDesktopPane()</td></tr>
+      <tr><td><strong>JInternalFrame</strong></td><td class="muted">Container</td><td class="muted">Child window in desktop</td><td class="mono">new JInternalFrame()</td></tr>
+      <tr><td><strong>Box</strong></td><td class="muted">Container/Filler</td><td class="muted">Vertical/horizontal layout box</td><td class="mono">Box.createVerticalBox()</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- EXAM TIPS -->
+<div class="section-title">Exam Tips to Remember</div>
+<div class="tips">
+  <div class="tip">
+    <strong>⚡ JCheckBox vs JRadioButton</strong>
+    CheckBox = multiple selections OK. RadioButton = only ONE in a group. RadioButtons need a <code style="display:inline;padding:0.05rem 0.25rem;font-size:0.75rem;">ButtonGroup</code>.
+  </div>
+  <div class="tip">
+    <strong>⚡ JTextField vs JTextArea</strong>
+    TextField = one line. TextArea = multiple lines. TextArea takes (rows, cols); TextField takes (cols).
+  </div>
+  <div class="tip">
+    <strong>⚡ JFrame vs JPanel vs JDialog</strong>
+    JFrame = main window. JPanel = grouping inside a window. JDialog = secondary popup window.
+  </div>
+  <div class="tip">
+    <strong>⚡ JScrollPane wraps, not replaces</strong>
+    Pass the component into JScrollPane — you don't add the component directly to the frame.
+  </div>
+  <div class="tip">
+    <strong>⚡ Menu hierarchy order</strong>
+    Always: JMenuBar → JMenu → JMenuItem. Never skip a level.
+  </div>
+  <div class="tip">
+    <strong>⚡ AWT vs Swing key difference</strong>
+    AWT = native/heavyweight/platform-dependent. Swing = lightweight/platform-independent/more customizable.
+  </div>
+  <div class="tip">
+    <strong>⚡ JOptionPane shortcut</strong>
+    It's a static method call — not instantiated with <code style="display:inline;padding:0.05rem 0.25rem;font-size:0.75rem;">new</code>. Use <code style="display:inline;padding:0.05rem 0.25rem;font-size:0.75rem;">JOptionPane.showMessageDialog()</code>.
+  </div>
+  <div class="tip">
+    <strong>⚡ Fillers need BoxLayout</strong>
+    Box.createRigidArea() and createGlue() only work inside a Box or container using BoxLayout.
+  </div>
+</div>
+
+<div class="callout callout-blue" style="margin-top:1.5rem;">
+  <strong>GUI = Graphical User Interface</strong> — Swing is Java's preferred modern toolkit for building GUIs, while AWT was the original. Swing is built <em>on top of</em> AWT, so AWT is still the foundation underneath.
+</div>
+
+<footer>
+  <p>Java Swing UI Reviewer · Based on course slides · Good luck on your exam! 🎯</p>
+</footer>
+
+</body>
+</html>
